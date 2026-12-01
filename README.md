@@ -1,7 +1,7 @@
 # Towards Practical  Doubly Efficient Outsourced PIR (OPIR) from Trusted Hardware with Reusable Offline Preprocessing 
 
 C++20 implementation of **OPIR** (Base OPIR) and **Updatable-OPIR** (*Towards Practical Doubly-efficient Outsourced PIR from Trusted Hardware with Reusable Offline Preprocessing*), built on:
-- [`obliviouslabs/oram`](third_party/oram-oblmap): `ODSL::ParOMap`, `ODSL::OHashMap`, `RecursiveORAM`, `CircuitORAM`, `HeapTree`, 4 KB encrypted/authenticated external-memory pages, and vendored BearSSL
+- [`obliviouslabs/oram`](https://github.com/obliviouslabs/oram): `ODSL::ParOMap`, `ODSL::OHashMap`, `RecursiveORAM`, `CircuitORAM`, `HeapTree`, 4 KB encrypted/authenticated external-memory pages, and vendored BearSSL
 - [`odslib/oblsort`](third_party/oblsort-main): `EM::Algorithm::KWayButterflyOShuffle` for `OblivShuffleDB`
 
 ## Architecture & Repository Layout
