@@ -1,4 +1,4 @@
-# OPIR & Updatable-OPIR from Trusted Hardware
+# Towards Practical  Doubly Efficient Outsourced PIR (OPIR) from Trusted Hardware with Reusable Offline Preprocessing 
 
 C++20 implementation of **OPIR** (Base OPIR) and **Updatable-OPIR** (*Towards Practical Doubly-efficient Outsourced PIR from Trusted Hardware with Reusable Offline Preprocessing*), built on:
 - [`obliviouslabs/oram`](third_party/oram-oblmap): `ODSL::ParOMap`, `ODSL::OHashMap`, `RecursiveORAM`, `CircuitORAM`, `HeapTree`, 4 KB encrypted/authenticated external-memory pages, and vendored BearSSL
@@ -88,16 +88,11 @@ ctest --test-dir build --output-on-failure
 - `UpdatableOpirTest.ZeroKeyProtectedAgainstDummiesOverwriteAndSameEpochOrder`
 - `ObliviousnessTest.TranscriptSizesInvariantAcrossQueriesAndEpochs`
 
-### Reference Benchmark (`opir_bench.exe --sizes 20,24 --repeats 10`)
-Measured in Release mode on Windows (MSYS2 UCRT64, 8 OpenMP threads, `shards=4`, `cache=128 MiB`, `shuffle_heap=64 MiB`, `B^+_max=256`, `B^-_max=32`):
 
-| Protocol | $N_s$ | DB (MB) | Preproc (s) | Update (s) | Online (s) | Tput (GB/s) | Query / Resp (B) | Verified |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Our OPIR | 1,048,576 ($2^{20}$) | 16.78 | 1.490 | 0.000 | 0.000325 | 51.638 | 101 / 110 | YES |
-| Our Updatable-OPIR | 1,048,576 ($2^{20}$) | 16.78 | 1.522 | 0.032 | 0.000278 | 60.267 | 101 / 110 | YES |
-| Our OPIR | 16,777,216 ($2^{24}$) | 268.44 | 113.739 | 0.000 | 0.000894 | 300.374 | 101 / 110 | YES |
-| Our Updatable-OPIR | 16,777,216 ($2^{24}$) | 268.44 | 113.903 | 0.164 | 0.001104 | 243.199 | 101 / 110 | YES |
 
 ## Known Design Notes
 - **Simulated Attestation in Host Mode**: `AttestationAuthority` in `src/crypto_primitives.cpp` simulates remote attestation via ECDSA P-256 in process; replace with Intel DCAP quote generation/verification when deploying on hardware SGX.
 - **Single Active `ServerEnclave` per Process**: `obliviouslabs/oram` uses a process-global `EM::Backend::g_DefaultBackend`, so sequential `ServerEnclave` lifecycles are supported cleanly, while concurrent preprocessed `ServerEnclave` instances in the same process share one backend slot.
+
+## Disclaimer
+This codebase is used for research purposes, not for production use.
