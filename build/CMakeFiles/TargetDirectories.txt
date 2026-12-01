@@ -1,0 +1,9 @@
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/bearssl.dir
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/oram_common.dir
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/oblsort_bridge.dir
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/opir_lib.dir
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/opir_bench.dir
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/test_opir.dir
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/test.dir
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/edit_cache.dir
+C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/CMakeFiles/rebuild_cache.dir

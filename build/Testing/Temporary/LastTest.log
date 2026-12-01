@@ -1,0 +1,64 @@
+Start testing: Dec 02 01:01 India Standard Time
+----------------------------------------------------------
+1/1 Testing: opir_tests
+1/1 Test: opir_tests
+Command: "C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build/test_opir.exe"
+Directory: C:/Users/anitg/.gemini/antigravity/scratch/opir-tee/build
+"opir_tests" start time: Dec 02 01:01 India Standard Time
+Output:
+----------------------------------------------------------
+Building tracker with 6 total tracers.
+Building profiler with 6 total tracers.
+Building MaxTracker
+Installing signal handler
+Running main() from D:/W/B/src/googletest-1.18.0/googletest/src/gtest_main.cc
+[==========] Running 10 tests from 5 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from CryptoPrimitivesTest
+[ RUN      ] CryptoPrimitivesTest.IndCpaRandomizationAndAttestation
+[       OK ] CryptoPrimitivesTest.IndCpaRandomizationAndAttestation (1 ms)
+[ RUN      ] CryptoPrimitivesTest.TamperedCiphertextsAndWrongKeysThrow
+[       OK ] CryptoPrimitivesTest.TamperedCiphertextsAndWrongKeysThrow (0 ms)
+[----------] 2 tests from CryptoPrimitivesTest (1 ms total)
+
+[----------] 1 test from OblivShuffleTest
+[ RUN      ] OblivShuffleTest.SmallAndButterflyShuffleArePermutations
+[       OK ] OblivShuffleTest.SmallAndButterflyShuffleArePermutations (1 ms)
+[----------] 1 test from OblivShuffleTest (1 ms total)
+
+[----------] 4 tests from BaseOpirTest
+[ RUN      ] BaseOpirTest.SmallDatasetEndToEnd
+[       OK ] BaseOpirTest.SmallDatasetEndToEnd (3 ms)
+[ RUN      ] BaseOpirTest.ShardedParOMapEndToEnd
+[       OK ] BaseOpirTest.ShardedParOMapEndToEnd (26 ms)
+[ RUN      ] BaseOpirTest.BoundaryKeysZeroAndMaxAndEmptyDb
+[       OK ] BaseOpirTest.BoundaryKeysZeroAndMaxAndEmptyDb (5 ms)
+[ RUN      ] BaseOpirTest.ErrorStatesMultiClientKeyRotationAndLifecycle
+[       OK ] BaseOpirTest.ErrorStatesMultiClientKeyRotationAndLifecycle (11 ms)
+[----------] 4 tests from BaseOpirTest (47 ms total)
+
+[----------] 2 tests from UpdatableOpirTest
+[ RUN      ] UpdatableOpirTest.EpochPaddingExcessSplittingAndH6Enforcement
+[       OK ] UpdatableOpirTest.EpochPaddingExcessSplittingAndH6Enforcement (74 ms)
+[ RUN      ] UpdatableOpirTest.ZeroKeyProtectedAgainstDummiesOverwriteAndSameEpochOrder
+[       OK ] UpdatableOpirTest.ZeroKeyProtectedAgainstDummiesOverwriteAndSameEpochOrder (15 ms)
+[----------] 2 tests from UpdatableOpirTest (90 ms total)
+
+[----------] 1 test from ObliviousnessTest
+[ RUN      ] ObliviousnessTest.TranscriptSizesInvariantAcrossQueriesAndEpochs
+[       OK ] ObliviousnessTest.TranscriptSizesInvariantAcrossQueriesAndEpochs (14 ms)
+[----------] 1 test from ObliviousnessTest (14 ms total)
+
+[----------] Global test environment tear-down
+[==========] 10 tests from 5 test suites ran. (155 ms total)
+[  PASSED  ] 10 tests.
+TimeTracker::Log:
+<end of output>
+Test time =   0.18 sec
+----------------------------------------------------------
+Test Passed.
+"opir_tests" end time: Dec 02 01:01 India Standard Time
+"opir_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 02 01:01 India Standard Time

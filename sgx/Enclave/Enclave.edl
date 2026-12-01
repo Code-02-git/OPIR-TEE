@@ -1,0 +1,50 @@
+enclave {
+  from "sgx_tstdc.edl" import *;
+  from "sgx_pthread.edl" import *;
+  from "sgx_tswitchless.edl" import *;
+
+  trusted {
+    public int ecall_opir_setup(
+        [out, size=65] uint8_t* out_pk1);
+    public int ecall_opir_provision_and_preprocess(
+        [in, size=enc_k_len] const uint8_t* enc_k,
+        size_t enc_k_len,
+        [in, size=enc_db_bytes] const uint8_t* enc_db,
+        size_t enc_db_bytes,
+        size_t num_records,
+        size_t max_capacity,
+        uint64_t cache_bytes,
+        uint32_t shard_count);
+    public int ecall_opir_query(
+        [in, size=enc_idx_len] const uint8_t* enc_idx,
+        size_t enc_idx_len,
+        [in, size=65] const uint8_t* client_pk2,
+        [out, size=resp_cap] uint8_t* out_enc_resp,
+        size_t resp_cap,
+        [out] size_t* out_resp_len);
+    public int ecall_opir_update(
+        [in, size=add_bytes] const uint8_t* enc_adds,
+        size_t add_bytes,
+        size_t b_plus_max,
+        [in, size=del_bytes] const uint8_t* enc_dels,
+        size_t del_bytes,
+        size_t b_minus_max);
+    public void ecall_opir_destroy(void);
+  };
+
+  untrusted {
+    void ocall_FAIL(void);
+    void ocall_print_string([in, string] const char* str);
+    uint64_t ocall_measure_time(void);
+    uint8_t* ocall_InitServer(uint64_t sizeOfT, uint64_t N_);
+    void ocall_DeleteServer(void);
+    void ocall_Read_Batch(uint64_t batchSize, uint64_t pageBytes, uint64_t totalBytes,
+                          [in, count=batchSize] uint64_t* offsets,
+                          [out, count=totalBytes] uint8_t* buffer);
+    void ocall_Read(uint64_t pos, uint64_t length, [out, count=length] uint8_t* page);
+    void ocall_Write_Batch(uint64_t batchSize, uint64_t pageBytes, uint64_t totalBytes,
+                           [in, count=batchSize] uint64_t* offsets,
+                           [in, count=totalBytes] uint8_t* buffer);
+    void ocall_Write(uint64_t pos, uint64_t length, [in, count=length] const uint8_t* page);
+  };
+};
