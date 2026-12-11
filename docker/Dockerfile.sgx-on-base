@@ -1,0 +1,63 @@
+# OPIR on top of an existing Ubuntu 22.04 SGX development image, for example
+# one that already has Intel's SGX SDK in /dockerfiles/sgxsdk and the SGX
+# runtime packages (libsgx-urts, libsgx-dcap-ql) from Intel's apt repository.
+# Such an image is not enough for OPIR as it is; this file adds what is
+# missing:
+#
+#   * Intel SGX-SSL (OpenSSL 3.5.9) -> /opt/intel/sgxssl: the enclave's
+#     crypto; without it CMake stops ("missing .../libsgx_tsgxssl.a").
+#   * HW only: Intel's quote verification library and headers
+#     (libsgx-dcap-quote-verify[-dev]), needed by the owner O and the client
+#     C to check the server's DCAP quote, and a quote provider
+#     (libsgx-dcap-default-qpl) pointed at Azure THIM, without which the
+#     server cannot get a quote (no PCK certificate).
+#
+# It then builds both modes: build-sgx-sim/ and build-sgx-hw/.
+#
+#   docker build -t my-sgx-base -f <the base image's Dockerfile> <its folder>
+#   docker build -f docker/Dockerfile.sgx-on-base --build-arg BASE=my-sgx-base \
+#     -t opir-on-base .
+#   docker run --rm opir-on-base bash scripts/e2e_sgx.sh SIM            # simulation
+#   docker run --rm --device /dev/sgx_enclave --device /dev/sgx_provision \
+#     --network host opir-on-base                                       # hardware
+#
+# Notes
+# * SDK_DIR is where the base image installed the SDK. OPIR's scripts and
+#   CMake follow $SGX_SDK, so they use that SDK, whatever its version.
+#   The MRENCLAVE then differs from the one built with SDK 2.31 elsewhere in
+#   these docs; O and C always read it from build-sgx-*/opir_enclave.mrenclave.
+# * A base image may create /usr/lib/libsgx_urts.so.2 as a link to
+#   /usr/lib/libsgx_urts.so. That does not bring back the stub problem (the
+#   link never points into the SDK); the image build checks that the loader
+#   resolves libsgx_urts.so.2 outside the SDK.
+# * AZURE=0: Intel's quote provider with its default settings; mount your
+#   PCCS configuration at run time (-v /etc/sgx_default_qcnl.conf:...:ro).
+ARG BASE=ubuntu:22.04
+FROM ${BASE}
+ARG SDK_DIR=/dockerfiles/sgxsdk
+ARG AZURE=1
+ARG CMAKE_ARGS=""
+USER root
+ENV DEBIAN_FRONTEND=noninteractive
+ENV SGX_SDK=${SDK_DIR}
+SHELL ["/bin/bash", "-c"]
+RUN . /etc/os-release && [ "$VERSION_ID" = 22.04 ] \
+ || { echo "this file supports Ubuntu 22.04 base images only" >&2; exit 1; }
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates sudo wget curl gnupg \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /opir
+COPY scripts/install_sgx_deps_ubuntu.sh scripts/
+# Uses the base image's SDK (it is not reinstalled), adds SGX-SSL and the
+# DCAP verification and quote provider packages.
+RUN set -eux; \
+    if [ "$AZURE" = 1 ]; then FLAGS="--azure"; else FLAGS="--hw"; fi; \
+    bash scripts/install_sgx_deps_ubuntu.sh $FLAGS --image; \
+    rm -rf /var/lib/apt/lists/*; \
+    ldconfig -p | grep -q 'libsgx_urts.so.2 .*=> /'; \
+    if ldconfig -p | grep 'libsgx_urts' | grep -q "$SGX_SDK"; then \
+      echo "the loader would pick the SDK's stub uRTS" >&2; exit 1; fi
+COPY . .
+RUN bash scripts/build_sgx.sh SIM ${CMAKE_ARGS} \
+ && bash scripts/build_sgx.sh HW ${CMAKE_ARGS}
+CMD ["bash", "-c", "bash scripts/check_sgx_hw_env.sh build-sgx-hw && bash scripts/e2e_sgx.sh HW --accept-tcb SW_HARDENING_NEEDED"]

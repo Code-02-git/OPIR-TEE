@@ -1,0 +1,17 @@
+<!-- Generated into the build directory by sgx/CMakeLists.txt.
+     HeapMinSize = HeapMaxSize, StackMinSize = StackMaxSize, TCSMinPool =
+     TCSNum - 1 and MiscSelect = 0 (nothing added at run time) unless OPIR_SGX_EDMM=ON. -->
+<EnclaveConfiguration>
+  <ProdID>1</ProdID>
+  <ISVSVN>1</ISVSVN>
+  <StackMaxSize>0x400000</StackMaxSize>
+  <StackMinSize>@OPIR_SGX_STACK_MIN@</StackMinSize>
+  <HeapMaxSize>@OPIR_SGX_HEAP_BYTES@</HeapMaxSize>
+  <HeapMinSize>@OPIR_SGX_HEAP_MIN_BYTES@</HeapMinSize>
+  <TCSNum>@OPIR_SGX_TCS@</TCSNum>
+  <TCSMinPool>@OPIR_SGX_TCS_MIN_POOL@</TCSMinPool>
+  <TCSPolicy>1</TCSPolicy>
+  <DisableDebug>@OPIR_SGX_DISABLE_DEBUG@</DisableDebug>
+  <MiscSelect>@OPIR_SGX_MISC_SELECT@</MiscSelect>
+  <MiscMask>0xFFFFFFFF</MiscMask>
+</EnclaveConfiguration>

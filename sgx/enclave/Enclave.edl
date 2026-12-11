@@ -1,0 +1,62 @@
+// ECALL/OCALL interface of the OPIR enclave (server S, trusted part).
+//
+// The file is named Enclave.edl because the vendored obliviouslabs/oram and
+// odslib/oblsort sources include the generated "Enclave_t.h" in enclave mode.
+//
+// The interface is deliberately narrow: one ECALL carries one protocol
+// request (server/dispatch.hpp), so the host sees exactly what it would see
+// on the wire -- ciphertexts and public sizes -- plus the untrusted-memory
+// page trace of the ORAM and of oblsort, which is the leakage the paper's
+// obliviousness argument covers.
+
+enclave {
+    from "sgx_tstdc.edl" import *;
+    from "sgx_pthread.edl" import *;
+    from "sgx_tsgxssl.edl" import *;
+
+    include "sgx_report.h"
+
+    trusted {
+        // Creates the enclave state from an sgxcfg::InitConfig. Returns 0 on
+        // success; otherwise writes a NUL-terminated reason to msg.
+        public int ecall_init([in, size=cfg_len] const uint8_t* cfg, size_t cfg_len,
+                              [out, size=msg_cap] char* msg, size_t msg_cap);
+
+        // EREPORT targeted at Intel's quoting enclave, with
+        // REPORTDATA = H(pk1 || params) || 0^32.
+        public int ecall_create_report([in] const sgx_target_info_t* qe_target,
+                                       [out] sgx_report_t* report);
+
+        // Attaches the DCAP quote produced by the quoting enclave. The enclave
+        // need not trust it; owner and client verify it.
+        public int ecall_set_quote([in, size=len] const uint8_t* quote, size_t len);
+
+        // One protocol request -> one reply.
+        // Returns 0, or 1 if out_cap is too small (out_len holds the size).
+        public int ecall_handle(uint8_t type,
+                                [in, size=in_len] const uint8_t* in, size_t in_len,
+                                [out] uint8_t* out_type,
+                                [out, size=out_cap] uint8_t* out, size_t out_cap,
+                                [out] size_t* out_len);
+
+        // Identity of the running enclave, from its own report.
+        public int ecall_identity([out, size=32] uint8_t* mr_enclave,
+                                  [out, size=32] uint8_t* mr_signer,
+                                  [out] uint16_t* isv_prod_id,
+                                  [out] uint16_t* isv_svn,
+                                  [out] uint64_t* attributes);
+
+        // (No destroy ECALL: the state lives as long as the enclave, so no
+        // request can race with its destruction.)
+    };
+
+    untrusted {
+        void ocall_print_string([in, string] const char* str);
+        void ocall_FAIL(void);
+        uint64_t ocall_measure_time(void);
+        // Untrusted memory for the ORAM tree and oblsort's buckets. The
+        // enclave checks that the returned range lies outside the enclave.
+        uint8_t* ocall_untrusted_alloc(uint64_t bytes);
+        void ocall_untrusted_free([user_check] uint8_t* p);
+    };
+};

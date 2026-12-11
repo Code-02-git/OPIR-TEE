@@ -1,0 +1,8 @@
+// Enclave build shim: odslib/oblsort includes <csignal> unconditionally, but the
+// Intel SGX SDK's libc++ may not ship it (no I/O, signals or clocks inside
+// an enclave). Use the SDK's header when it exists; otherwise provide
+// nothing -- the enclave-mode code paths do not use it.
+#pragma once
+#if __has_include_next(<csignal>)
+#include_next <csignal>
+#endif

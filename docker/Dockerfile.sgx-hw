@@ -1,0 +1,70 @@
+# Intel SGX hardware build of the OPIR server S, for an SGX2 + DCAP machine
+# such as an Azure DC32ds_v3 (docs/AZURE.md). The image holds the SGX SDK and
+# SGX-SSL (to build), the SGX runtime (PSW) and DCAP libraries from Intel's
+# apt repository (to run and attest), and Intel's quote provider pointed at
+# Azure THIM. The host VM needs only Docker and the in-kernel SGX driver
+# (/dev/sgx_enclave, /dev/sgx_provision); no SGX packages on the host.
+#
+#   docker build -f docker/Dockerfile.sgx-hw -t opir-sgx-hw .
+#   docker run --rm --device /dev/sgx_enclave --device /dev/sgx_provision \
+#     --network host opir-sgx-hw                      # preflight + HW e2e
+#   docker run --rm -it --device /dev/sgx_enclave --device /dev/sgx_provision \
+#     --network host -v "$PWD/results:/opir/results" opir-sgx-hw bash
+#
+# Notes
+# * The image is built without SGX devices: the enclave is compiled, signed
+#   and its unit tests run, but it is first loaded when the container runs
+#   with the two --device options.
+# * Quotes are produced in-process by libsgx-dcap-ql (QE3/PCE enclaves from
+#   the libsgx-ae-* packages), so no aesmd service is needed, and on Azure
+#   the PCK certificates and collateral come from THIM, so no PCCS either.
+#   --network host lets the quote provider reach the VM-local THIM endpoint
+#   (169.254.169.254) and lets O and C on another VM reach the server.
+# * The HW server is linked without a run path, so it loads the PSW's
+#   libsgx_urts.so.2 from /usr/lib, never the SDK's stub in
+#   /opt/intel/sgxsdk/lib64. Do not add that folder to LD_LIBRARY_PATH.
+# * The signing key (MRSIGNER) is generated during the build, so every image
+#   build has its own MRENCLAVE/MRSIGNER. O and C pin the MRENCLAVE in
+#   build-sgx-hw/opir_enclave.mrenclave of the image that runs the server:
+#     docker run --rm opir-sgx-hw cat build-sgx-hw/opir_enclave.mrenclave
+# * Not on Azure: --build-arg AZURE=0 installs Intel's quote provider with
+#   its default configuration; mount your PCCS settings at run time with
+#   -v /etc/sgx_default_qcnl.conf:/etc/sgx_default_qcnl.conf:ro.
+# * Larger databases need a larger enclave heap (docs/AZURE.md, section 3):
+#   --build-arg CMAKE_ARGS="-DOPIR_SGX_HEAP_MB=32768"
+#
+# Base: Ubuntu 22.04 only (the paper's OS and the Azure image).
+# Versions: SDK 2.31 with the matching runtime (PSW 2.31, DCAP 1.28) by
+# default. If Intel's repository no longer offers that series, the newest
+# runtime is installed instead (it runs enclaves built with older SDKs); the
+# versions used are recorded in /opt/intel/opir-deps.txt.
+FROM ubuntu:22.04
+ARG SGX_RELEASE=2.31
+ARG SGX_SDK_BUILD=2.31.100.1
+ARG PSW_PIN=2.31
+ARG DCAP_PIN=1.28
+ARG AZURE=1
+ARG CMAKE_ARGS=""
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates sudo wget curl gnupg kmod \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /opir
+# Dependencies first so they are cached across source changes. The
+# runtime's libsgx_urts.so.2 must be in the loader cache and the SDK's
+# folder (stub uRTS) must not.
+COPY scripts/install_sgx_deps_ubuntu.sh scripts/
+RUN set -eux; \
+    if [ "$AZURE" = 1 ]; then FLAGS="--azure"; else FLAGS="--hw"; fi; \
+    SGX_SDK_URL="https://download.01.org/intel-sgx/sgx-linux/${SGX_RELEASE}/distro/ubuntu22.04-server/sgx_linux_x64_sdk_${SGX_SDK_BUILD}.bin" \
+    PSW_PIN="$PSW_PIN" DCAP_PIN="$DCAP_PIN" \
+      bash scripts/install_sgx_deps_ubuntu.sh $FLAGS --image; \
+    rm -rf /var/lib/apt/lists/*; \
+    ldconfig -p | grep -q 'libsgx_urts.so.2 .*=> /'; \
+    if ldconfig -p | grep -q 'sgxsdk'; then \
+      echo "the SDK folder is in the loader cache (stub uRTS)" >&2; exit 1; fi
+COPY . .
+# Builds build-sgx-hw/ (enclave, HW server, O and C with DCAP verification)
+# and runs the unit tests; the enclave itself is loaded only at run time.
+RUN bash scripts/build_sgx.sh HW ${CMAKE_ARGS}
+CMD ["bash", "-c", "bash scripts/check_sgx_hw_env.sh build-sgx-hw && bash scripts/e2e_sgx.sh HW --accept-tcb SW_HARDENING_NEEDED"]
